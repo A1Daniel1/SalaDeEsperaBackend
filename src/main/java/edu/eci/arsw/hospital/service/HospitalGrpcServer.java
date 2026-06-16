@@ -1,4 +1,4 @@
-package edu.eci.arsw.hospital;
+package edu.eci.arsw.hospital.service;
 
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
@@ -22,28 +22,20 @@ public class HospitalGrpcServer {
     }
 
     static class HospitalServiceImpl extends HospitalServiceGrpc.HospitalServiceImplBase {
-        private Map<Integer, HospitalResponse> turno = new HashMap<>();
+        private Map<Integer, HospitalResponse> turnos = new HashMap<>();
         private int idUnico = 0;
-        private int turnoActual = 0;
+        private int turnoActual = 1;
 
         public HospitalServiceImpl() {
-            turno.put(idUnico, HospitalResponse.newBuilder()
+            turnos.put(idUnico, HospitalResponse.newBuilder()
                     .setNumeroTurno(turnoActual)
-                    .setPaciente((paciente) -> {
-                        Scanner scanner = new Scanner(System.in);
-
-                        System.out.print("Ingresa tu url: ");
-                        String paciente = scanner.nextLine();
-
-                        scanner.close();
-                    })
+                    .setPaciente("Paciente X")
                     .setServicio("General")
                     .setEstado("CREATED"));
         }
 
-        @Override
         public void getTurno(HospitalRequest request, StreamObserver<HospitalResponse> responseObserver) {
-            HospitalResponse response = hospital.getOrDefault(request.getId(),
+            HospitalResponse response = turnos.getOrDefault(request.getId(),
                     HospitalResponse.newBuilder().setEstado("CALLED").build());
 
             responseObserver.onNext(response);
